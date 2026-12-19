@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-phosphor="green" data-fx="on">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#000000" />
+    <title>NETWATCH / network operations console</title>
+    <meta name="description" content="Netwatch is a green-phosphor admin console for WireGuard and OpenVPN tunnels, live network traffic, encrypted runs and per-user quota." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Apply the saved phosphor before first paint so the tube never flashes another colour.
+      try {
+        var c = JSON.parse(localStorage.getItem('netwatch.phosphor') || '"green"')
+        var f = JSON.parse(localStorage.getItem('netwatch.fx') || 'true')
+        document.documentElement.dataset.phosphor = c
+        document.documentElement.dataset.fx = f ? 'on' : 'off'
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

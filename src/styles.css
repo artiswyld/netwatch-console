@@ -1,0 +1,360 @@
+@import 'tailwindcss';
+
+/*
+  Design tokens. The whole site is one CRT tube: a near-black glass with a
+  single phosphor colour. Three phosphors (orange, amber, green) swap through
+  `data-phosphor` on <html>; components only use the `ph-*` tokens, so a new
+  phosphor is one block below. `data-fx="off"` (and reduced motion) turns off
+  scanline drift, flicker and the travelling signal.
+
+  Contrast: `--ph` and `--ph-dim` carry text and pass AA on `--glass`.
+  `--ph-faint` is for rules, leaders and borders only, never for text.
+*/
+
+:root,
+[data-phosphor='orange'] {
+  --ph: #ff9f2e;
+  --ph-dim: #e08a2a;
+  --ph-faint: #8a5418;
+  --ph-ink: #1c0900;
+  --ph-glow: rgb(255 140 30 / 0.55);
+  --ph-glow-soft: rgb(255 120 20 / 0.22);
+  --glass: #0d0703;
+  --glass-2: #170b04;
+}
+[data-phosphor='amber'] {
+  --ph: #ffc23d;
+  --ph-dim: #d9a133;
+  --ph-faint: #7d5c17;
+  --ph-ink: #1d1300;
+  --ph-glow: rgb(255 190 60 / 0.5);
+  --ph-glow-soft: rgb(255 180 40 / 0.2);
+  --glass: #0c0903;
+  --glass-2: #161005;
+}
+[data-phosphor='green'] {
+  --ph: #5cff86;
+  --ph-dim: #45c967;
+  --ph-faint: #1f6b33;
+  --ph-ink: #021a08;
+  --ph-glow: rgb(80 255 130 / 0.45);
+  --ph-glow-soft: rgb(60 255 120 / 0.18);
+  --glass: #030a05;
+  --glass-2: #061309;
+}
+
+@theme inline {
+  --font-mono: 'VT323', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --color-ph: var(--ph);
+  --color-ph-dim: var(--ph-dim);
+  --color-ph-faint: var(--ph-faint);
+  --color-ph-ink: var(--ph-ink);
+  --color-glass: var(--glass);
+  --color-glass-2: var(--glass-2);
+  --color-void: #000000;
+
+  --text-micro: 16px;
+  --text-micro--line-height: 1.1;
+  --text-body: 20px;
+  --text-body--line-height: 1.1;
+  --text-lead: 24px;
+  --text-lead--line-height: 1.05;
+  --text-title: 34px;
+  --text-title--line-height: 1;
+  --text-display: 56px;
+  --text-display--line-height: 0.95;
+
+  --radius-chip: 2px;
+  --radius-tube: 48px;
+  --radius-tube-sm: 22px;
+
+  --shadow-glow-sm: 0 0 6px var(--ph-glow-soft);
+  --shadow-glow: 0 0 10px var(--ph-glow), 0 0 28px var(--ph-glow-soft);
+  --shadow-tube: 0 0 0 2px #050302, 0 0 60px 8px var(--ph-glow-soft), inset 0 0 120px rgb(0 0 0 / 0.85);
+
+  --ease-crt: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --duration-blip: 120ms;
+  --duration-swap: 260ms;
+
+  --animate-blink: blink 1.06s steps(1) infinite;
+  --animate-flicker: flicker 5s steps(1) infinite;
+  --animate-scan: scan 9s linear infinite;
+  --animate-power-on: power-on 520ms var(--ease-crt) both;
+  --animate-row-in: row-in 260ms var(--ease-crt) both;
+
+  @keyframes blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+  /* Small dips only (max 4%): flicker is mood, not a strobe. */
+  @keyframes flicker {
+    0%, 100% { opacity: 1; }
+    8% { opacity: 0.975; }
+    9% { opacity: 1; }
+    47% { opacity: 0.985; }
+    48% { opacity: 1; }
+    71% { opacity: 0.96; }
+    72% { opacity: 1; }
+  }
+  @keyframes scan {
+    from { transform: translateY(-30%); }
+    to { transform: translateY(130%); }
+  }
+  @keyframes power-on {
+    0% { transform: scale(1, 0.004); filter: brightness(3); opacity: 0.6; }
+    45% { transform: scale(1, 0.004); filter: brightness(3); opacity: 1; }
+    100% { transform: scale(1, 1); filter: brightness(1); }
+  }
+  @keyframes row-in {
+    from { opacity: 0; clip-path: inset(0 100% 0 0); }
+    to { opacity: 1; clip-path: inset(0 0 0 0); }
+  }
+}
+
+html {
+  background: #000;
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  background: #000;
+  color: var(--ph);
+  font-family: var(--font-mono);
+  font-size: 20px;
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: var(--ph);
+  color: var(--ph-ink);
+}
+
+/* Glow on everything inside the tube. */
+.phosphor {
+  text-shadow: 0 0 1px var(--ph), 0 0 6px var(--ph-glow), 0 0 16px var(--ph-glow-soft);
+}
+
+/* The wordmark, made heavier for small sizes: VT323 ships one weight, so the
+   glyphs are thickened with a hairline stroke instead of a blur. */
+.wordmark {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  -webkit-text-stroke: 0.8px currentColor;
+  paint-order: stroke fill;
+}
+.wordmark-sm {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  -webkit-text-stroke: 0.6px currentColor;
+  paint-order: stroke fill;
+}
+.phosphor .ink,
+.ink {
+  text-shadow: none;
+}
+
+/* The tube: curved glass, vignette, scanlines and a slow bright band. */
+.tube {
+  position: relative;
+  background: radial-gradient(120% 95% at 50% 45%, var(--glass-2) 0%, var(--glass) 55%, #020100 100%);
+  border-radius: var(--radius-tube) / calc(var(--radius-tube) * 1.25);
+  box-shadow: var(--shadow-tube);
+  overflow: hidden;
+  isolation: isolate;
+}
+.tube-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.tube-scanlines {
+  z-index: 20;
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0) 0 2px, rgb(0 0 0 / 0.32) 2px 3px);
+  mix-blend-mode: multiply;
+}
+.tube-vignette {
+  z-index: 21;
+  background:
+    radial-gradient(130% 110% at 50% 50%, transparent 58%, rgb(0 0 0 / 0.55) 82%, rgb(0 0 0 / 0.92) 100%),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.025), transparent 18%);
+}
+.tube-band {
+  z-index: 22;
+  overflow: hidden;
+}
+.tube-band::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 22%;
+  background: linear-gradient(to bottom, transparent, var(--ph-glow-soft), transparent);
+  opacity: 0.25;
+  animation: var(--animate-scan);
+}
+.tube-content {
+  position: relative;
+  z-index: 10;
+}
+.flicker {
+  animation: var(--animate-flicker);
+}
+
+/* Dotted leaders and rules, drawn the way the tube draws them. */
+.leader {
+  flex: 1 1 auto;
+  min-width: 1.5rem;
+  height: 0;
+  border-bottom: 3px dotted var(--ph-faint);
+  transform: translateY(-0.3em);
+}
+.rule-dots {
+  height: 0;
+  border-bottom: 3px dotted var(--ph-faint);
+}
+
+.focus-ring:focus-visible,
+.focus-ring[data-force='focus'] {
+  outline: 2px solid var(--ph);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--ph-ink), var(--shadow-glow);
+}
+a,
+button,
+input,
+textarea,
+select,
+summary,
+[tabindex] {
+  -webkit-tap-highlight-color: transparent;
+}
+:where(a, button, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--ph);
+  outline-offset: 3px;
+}
+
+.cursor-block {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.95em;
+  background: var(--ph);
+  vertical-align: -0.12em;
+  box-shadow: var(--shadow-glow-sm);
+  animation: var(--animate-blink);
+}
+
+.art {
+  white-space: pre;
+  font-size: clamp(9px, 1.05vw, 15px);
+  line-height: 1;
+  letter-spacing: 0.11em;
+  font-weight: 700;
+}
+
+.art-block {
+  background: var(--ph);
+  box-shadow: 0 0 6px var(--ph-glow);
+}
+
+.scroll-ph {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ph-faint) transparent;
+}
+
+/* Effects off: by the user (F) or by the system. */
+:root[data-fx='off'] .tube-scanlines,
+:root[data-fx='off'] .tube-band {
+  display: none;
+}
+:root[data-fx='off'] .flicker {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tube-band,
+  [data-motion='decor'] {
+    display: none !important;
+  }
+  .flicker,
+  .cursor-block,
+  .power-on,
+  .row-in {
+    animation: none !important;
+  }
+  * {
+    transition-duration: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+.power-on {
+  animation: var(--animate-power-on);
+}
+.row-in {
+  animation: var(--animate-row-in);
+}
+:root[data-replay='1'] .power-on {
+  animation: none;
+}
+
+/* Console furniture: dense tables and phosphor meters. */
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 18px;
+  line-height: 1.15;
+}
+.tbl thead th {
+  text-align: left;
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--ph-dim);
+  padding: 6px 10px;
+  border-bottom: 2px solid var(--ph-faint);
+  white-space: nowrap;
+}
+.tbl tbody td {
+  padding: 6px 10px;
+  border-bottom: 1px dotted var(--ph-faint);
+  vertical-align: top;
+}
+.tbl tbody tr:last-child td {
+  border-bottom: 0;
+}
+.tbl tbody tr:hover td {
+  background: color-mix(in srgb, var(--ph) 9%, transparent);
+}
+.tbl .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.meter {
+  height: 10px;
+  width: 100%;
+  border: 1px solid var(--ph-faint);
+  background: #000;
+  overflow: hidden;
+}
+.meter-sm {
+  height: 7px;
+}
+.meter-fill {
+  height: 100%;
+  background: var(--ph);
+  box-shadow: 0 0 8px var(--ph-glow);
+  transition: width 600ms var(--ease-crt);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
